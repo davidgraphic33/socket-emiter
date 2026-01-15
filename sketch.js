@@ -1,39 +1,28 @@
 let socket;
-let nombreCanal = "canal-mouse-horizotal"; // DEBE ser el mismo que el del emisor
-let valorRecibido = 0;
+let canal = "canal8"; // Elige el nombre que quieras
 
 function setup() {
-  createCanvas(400, 200);
+  createCanvas(400, 400);
   
-  // Conexión al servidor (usa tu IP y puerto 3000)
-  socket = io('http://206.189.168.40:3000', { 
-    transports: ['websocket'] 
-  });
+  // Conectamos con tu IP y el puerto 3000
+  socket = io('http://206.189.168.40:3000', { transports: ['websocket'] });
 
-  // 1. Confirmar conexión y unirse al canal
+  // Al conectarnos, nos unimos al canal
   socket.on('connect', () => {
-    console.log("✅ Receptor conectado con ID:", socket.id);
-    socket.emit('join-channel', nombreCanal);
-  });
-
-  // 2. ESCUCHAR el evento que envía el servidor
-  socket.on('update-value', (data) => {
-    valorRecibido = data;
-    console.log("📥 Valor recibido desde el emisor:", valorRecibido);
+    console.log("✅ Conectado al servidor con ID:", socket.id);
+    socket.emit('join-channel', canal);
   });
 }
 
 function draw() {
-  background(0);
-  fill(0, 255, 0);
-  textSize(24);
-  textAlign(CENTER, CENTER);
-  text("DATOS DEL EMISOR", width/2, 40);
+  background(220);
+  text("Mueve el mouse para enviar datos", 10, 20);
   
-  textSize(60);
-  text(valorRecibido + "°", width/2, height/2 + 20);
+  // Mapeamos la posición X (0-400) a un ángulo (0-180)
+  let valor = floor(map(mouseX, 0, width, 0, 180));
   
-  // Visualización simple
-  let xPos = map(valorRecibido, 0, 180, 50, width-50);
-  ellipse(xPos, 150, 20, 20);
+  // Solo enviamos si el mouse está dentro del lienzo
+  if (mouseX > 0 && mouseX < width) {
+    socket.emit('send-value', { channel: canal, value: valor });
+  }
 }
